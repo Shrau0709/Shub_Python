@@ -1,0 +1,39 @@
+print("Name:- Shubhangi Arun Pawar")
+print("Roll No: 27")
+print()   
+
+import re  # Required for regex operations
+def extract_emails(text):
+    # Email regex pattern
+    email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b'
+    emails = re.findall(email_pattern, text)
+    return emails
+def extract_emails_detailed(text):
+    emails = extract_emails(text)
+    
+    if not emails:
+        print("No email addresses found.")
+        return []
+    
+    print(f"\nFound {len(emails)} email address(es):")
+    print("=" * 50)
+    for i, email in enumerate(emails, 1):
+        username, domain = email.split('@')
+        print(f"{i}. {email}")
+        print(f"   Username: {username}")
+        print(f"   Domain: {domain}")
+    print("=" * 50)
+    
+    return emails
+# Example usage:
+text = """
+Contact us at info@example.com or support@company.org
+You can also reach john.doe@test-mail.com or alice_smith@university.edu
+Invalid emails: @invalid.com, user@, notanemail
+"""
+extract_emails_detailed(text)
+
+ 
+
+
+

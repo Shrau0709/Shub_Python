@@ -1,0 +1,61 @@
+print("Name:- Shubhangi Arun Pawar")
+print("Roll No: 27")
+print()
+
+class Vehicle:
+    def __init__(self, brand, model, year):
+        self.brand = brand
+        self.model = model
+        self.year = year
+    
+    def start(self):
+        return f"The {self.brand} {self.model} is starting..."
+    
+    def stop(self):
+        return f"The {self.brand} {self.model} is stopping..."
+    
+    def display_info(self):
+        return f"{self.year} {self.brand} {self.model}"
+
+
+class Car(Vehicle):
+    def __init__(self, brand, model, year, num_doors):
+        super().__init__(brand, model, year)
+        self.num_doors = num_doors
+    
+    def start(self):
+        return f"The {self.brand} {self.model} car with {self.num_doors} doors is starting with engine ignition..."
+    
+    def honk(self):
+        return "Beep beep!"
+    
+    def display_info(self):
+        return f"{super().display_info()} - {self.num_doors} doors"
+
+
+class Motorcycle(Vehicle):    
+    def __init__(self, brand, model, year, engine_cc):
+        super().__init__(brand, model, year)
+        self.engine_cc = engine_cc
+    
+    def start(self):
+        return f"The {self.brand} {self.model} motorcycle with {self.engine_cc}cc engine is starting with a roar..."
+    
+    def wheelie(self):
+        return "Performing a wheelie!"
+    
+    def display_info(self):
+        return f"{super().display_info()} - {self.engine_cc}cc engine"
+
+
+# Example usage:
+car = Car("Toyota", "Camry", 2023, 4)
+motorcycle = Motorcycle("Harley-Davidson", "Street 750", 2023, 750)
+
+print(car.display_info())
+print(car.start())
+print(car.honk())
+
+print(motorcycle.display_info())
+print(motorcycle.start())
+print(motorcycle.wheelie())

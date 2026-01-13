@@ -1,0 +1,35 @@
+print("Name:- Shubhangi Arun Pawar")
+print("Roll No: 27")
+print()   
+
+
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n**0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+
+def classify_numbers(numbers):
+    results = {'prime': [], 'even': [], 'odd': []}
+    for num in numbers:
+        if is_prime(num):
+            results['prime'].append(num)
+        elif num % 2 == 0:
+            results['even'].append(num)
+        else:
+            results['odd'].append(num)
+    return results
+
+	
+ 
+
+# Example usage:
+numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+print(classify_numbers(numbers))
+# Example usage:
+numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+print(classify_numbers(numbers))
+

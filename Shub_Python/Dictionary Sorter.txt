@@ -1,0 +1,20 @@
+print("Name:- Shubhangi Arun Pawar")
+print("Roll No: 27")
+print()   
+
+def sort_people(people_list):
+    # Sort by age first, then by name
+    sorted_list = sorted(people_list, key=lambda x: (x['age'], x['name']))
+    return sorted_list
+
+
+# Example usage:
+people = [
+    {'name': 'Alice', 'age': 25},
+    {'name': 'Bob', 'age': 30},
+    {'name': 'Charlie', 'age': 25},
+    {'name': 'David', 'age': 20}
+]
+
+print(sort_people(people))
+

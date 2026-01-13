@@ -1,0 +1,173 @@
+print("Name:- Shubhangi Arun Pawar")
+print("Roll No: 27")
+print()   
+
+
+# Try to import pymongo, if not available use a mock database (for online compilers)
+try:
+    from pymongo import MongoClient
+    from pymongo.errors import ConnectionFailure
+    MONGO_AVAILABLE = True
+except ImportError:
+    MONGO_AVAILABLE = False
+    print("⚠️ pymongo not found - Running in Mock Database Mode (No MongoDB).")
+
+
+class StudentDatabase:
+    
+    def __init__(self, connection_string='mongodb://localhost:27017/', db_name='school'):
+        """Initialize MongoDB connection or mock storage."""
+        if MONGO_AVAILABLE:
+            try:
+                self.client = MongoClient(connection_string)
+                # Test connection
+                self.client.admin.command('ping')
+
+                self.db = self.client[db_name]
+                self.collection = self.db["students"]
+                print("Successfully connected to MongoDB!")
+            except ConnectionFailure:
+                print("❌ Could not connect to MongoDB! Using mock mode instead.")
+                self.enable_mock()
+        else:
+            self.enable_mock()
+
+    def enable_mock(self):
+        """Fallback to mock DB for compilers without MongoDB."""
+        self.collection = []
+        self.mock_mode = True
+        print("📌 Mock Database Activated (No MongoDB).")
+
+    def create_student(self, student_data):
+        """Create a new student record."""
+        try:
+            if MONGO_AVAILABLE:
+                result = self.collection.insert_one(student_data)
+                print(f"Student created with ID: {result.inserted_id}")
+                return result.inserted_id
+            else:
+                self.collection.append(student_data)
+                print("Student added (Mock DB):", student_data)
+                return True
+        except Exception as e:
+            print("Error creating student:", e)
+            return None
+
+    def read_student(self, student_id):
+        """Read a student record by ID."""
+        try:
+            if MONGO_AVAILABLE:
+                student = self.collection.find_one({"student_id": student_id})
+            else:
+                student = next((s for s in self.collection if s["student_id"] == student_id), None)
+
+            if student:
+                print("\nStudent found:")
+                for key, value in student.items():
+                    print(f"{key}: {value}")
+                return student
+            else:
+                print("Student not found!")
+                return None
+        except Exception as e:
+            print("Error reading student:", e)
+            return None
+
+    def read_all_students(self):
+        """Read all students."""
+        try:
+            if MONGO_AVAILABLE:
+                students = list(self.collection.find())
+            else:
+                students = self.collection
+
+            if students:
+                print("\nAll Students:")
+                for student in students:
+                    print(student)
+                return students
+            else:
+                print("No students found!")
+                return []
+        except Exception as e:
+            print("Error:", e)
+            return []
+
+    def update_student(self, student_id, update_data):
+        """Update a student record."""
+        try:
+            if MONGO_AVAILABLE:
+                res = self.collection.update_one({"student_id": student_id}, {"$set": update_data})
+                print("Update successful!" if res.matched_count else "Student not found!")
+                return res.matched_count > 0
+            else:
+                for s in self.collection:
+                    if s["student_id"] == student_id:
+                        s.update(update_data)
+                        print("Updated (Mock DB):", s)
+                        return True
+                print("Student not found!")
+                return False
+        except Exception as e:
+            print("Error updating:", e)
+            return False
+
+    def delete_student(self, student_id):
+        """Delete a student record."""
+        try:
+            if MONGO_AVAILABLE:
+                res = self.collection.delete_one({"student_id": student_id})
+                print("Deleted successfully!" if res.deleted_count else "Student not found!")
+                return res.deleted_count > 0
+            else:
+                before = len(self.collection)
+                self.collection = [s for s in self.collection if s["student_id"] != student_id]
+                if len(self.collection) < before:
+                    print("Deleted (Mock DB)")
+                    return True
+                print("Student not found!")
+                return False
+        except Exception as e:
+            print("Error deleting:", e)
+            return False
+
+    def close_connection(self):
+        """Close MongoDB connection."""
+        if MONGO_AVAILABLE:
+            self.client.close()
+            print("MongoDB connection closed.")
+        else:
+            print("Mock DB closed (no action).")
+
+
+# ======================
+# Example Usage
+# ======================
+try:
+    db = StudentDatabase()
+
+    # Create
+    student = {
+        "student_id": 101,
+        "name": "Alice Johnson",
+        "age": 20,
+        "grade": "A",
+        "courses": ["Math", "Physics", "Computer Science"]
+    }
+    db.create_student(student)
+
+    # Read
+    db.read_student(101)
+    db.read_all_students()
+
+    # Update
+    db.update_student(101, {"grade": "A+", "age": 21})
+
+    # Delete
+    db.delete_student(101)
+
+    db.close_connection()
+
+except Exception as e:
+    print(f"Database operation failed: {str(e)}")
+
