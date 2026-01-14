@@ -1,0 +1,33 @@
+print("Name:- Shubhangi Arun Pawar")
+print("Roll No: 27")
+print()   
+
+def count_word_occurrences(sentence, filename='word_count.txt'):
+    words = sentence.lower().split()
+    word_count = {}
+    
+    for word in words:
+        # Remove punctuation
+        word = ''.join(c for c in word if c.isalnum())
+        if word:
+            word_count[word] = word_count.get(word, 0) + 1
+    
+    try:
+        with open(filename, 'w') as f:
+            f.write("Word Occurrence Count\n")
+            f.write("=" * 30 + "\n")
+            for word, count in sorted(word_count.items()):
+                f.write(f"{word}: {count}\n")
+    except PermissionError:
+        print("⚠ Permission Denied: Unable to create/write the file.")
+        print("Showing result only on screen:\n")
+        for word, count in sorted(word_count.items()):
+            print(f"{word}: {count}")
+    
+    return word_count
+
+# Example usage:
+sentence = "Hello world! Hello Python. Python is great and world is beautiful."
+print(count_word_occurrences(sentence))
+
+
